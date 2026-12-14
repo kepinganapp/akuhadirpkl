@@ -187,7 +187,7 @@
       <!-- Jam Mobile + Status Hari Ini -->
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Waktu Server / Lokal (WIB)</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Waktu Lokal (WIB)</p>
           <div id="stClockMobile" class="font-mono-num text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">00:00:00 WIB</div>
           <p id="stDateMobile" class="text-xs text-slate-500 font-medium mt-0.5">-</p>
         </div>
@@ -206,43 +206,33 @@
         </div>
       </div>
 
-      <!-- Kartu Ringkasan Sudah Absen Hari Ini (+ Tombol Absen Pulang jika berlaku) -->
+      <!-- Kartu Ringkasan Sudah Absen Hari Ini -->
       <div id="stDoneTodayBox" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-              <i data-lucide="check-circle-2" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <h3 id="stDoneTitle" class="text-base font-extrabold text-slate-900">Presensi Hari Ini Tercatat</h3>
-              <p id="stDoneSubtitle" class="text-xs text-slate-500">-</p>
-            </div>
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
           </div>
-          <button id="btnStartCheckout" onclick="activateCheckoutMode()" class="hidden px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
-            <i data-lucide="log-out" class="w-4 h-4 text-emerald-400"></i> Catat Presensi Pulang
-          </button>
+          <div>
+            <h3 id="stDoneTitle" class="text-base font-extrabold text-slate-900">Presensi Hari Ini Tercatat</h3>
+            <p id="stDoneSubtitle" class="text-xs text-slate-500">-</p>
+          </div>
         </div>
-        <div id="stDonePhotos" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="stDonePhotos" class="grid grid-cols-1 gap-3"></div>
       </div>
 
-      <!-- Form Presensi Interaktif (Check-In / Tidak Hadir / Check-Out) -->
+      <!-- Form Presensi Interaktif (1x Presensi Masuk / Ketidakhadiran) -->
       <div id="stAttendanceFormWrap" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-5">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 id="stFormHeading" class="text-base font-extrabold text-slate-900">Form Presensi Kehadiran</h3>
-            <p id="stFormSubheading" class="text-xs text-slate-500">Pilih status kehadiran, verifikasi GPS, dan ambil foto kamera ber-watermark.</p>
-          </div>
-          <button id="btnCancelCheckout" onclick="cancelCheckoutMode()" class="hidden text-xs font-bold text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-lg bg-slate-100">
-            Batal
-          </button>
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Form Presensi Masuk</h3>
+          <p class="text-xs text-slate-500">Pilih status kehadiran, ambil foto kamera smartphone, lalu pastikan lokasi GPS sesuai.</p>
         </div>
 
         <!-- 1. Pilihan Status Kehadiran -->
-        <div id="stStatusSelectorWrap">
+        <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Pilih Status Kehadiran</label>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <button type="button" onclick="selectAttendanceStatus('hadir')" data-att-status="hadir"
-              class="att-status-btn p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-left transition">
+              class="att-status-btn p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-left transition shadow-sm">
               <div class="flex items-center justify-between mb-1">
                 <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">GPS Area</span>
@@ -283,10 +273,42 @@
           </div>
         </div>
 
-        <!-- 2. Verifikasi Lokasi GPS -->
+        <!-- 2. Foto Kamera Smartphone + Watermark Otomatis (DI ATAS LOKASI GPS) -->
         <div class="space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">2. Verifikasi Lokasi GPS</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">2. Foto Kamera Smartphone (Watermark Otomatis)</label>
+            <label for="smartphoneCameraInput" id="btnRetakeTop" class="hidden text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Ambil Ulang
+            </label>
+          </div>
+
+          <input id="smartphoneCameraInput" type="file" accept="image/*" capture="user" class="hidden" onchange="handleSmartphoneCameraFile(event)" />
+
+          <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-950 overflow-hidden relative min-h-[240px] flex items-center justify-center">
+            <!-- 1 Opsi Tunggal Kamera Smartphone -->
+            <label id="camPlaceholder" for="smartphoneCameraInput" class="w-full h-full text-center p-8 text-slate-300 space-y-3 cursor-pointer hover:bg-slate-900/60 transition flex flex-col items-center justify-center">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center">
+                <i data-lucide="camera" class="w-7 h-7 text-emerald-400"></i>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-white">Buka Kamera Smartphone</p>
+                <p class="text-xs text-slate-400 mt-1">Watermark lokasi GPS, jarak, nama & jam WIB akan dibubuhkan otomatis.</p>
+              </div>
+              <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-lg shadow-emerald-900/40">
+                <i data-lucide="smartphone" class="w-4 h-4"></i> Ambil Foto Sekarang
+              </span>
+            </label>
+
+            <!-- Hasil Foto Ber-Watermark -->
+            <img id="watermarkedPreview" class="hidden w-full max-h-[420px] object-contain bg-black" alt="Pratinjau Foto Watermark" />
+          </div>
+          <canvas id="watermarkCanvas" class="hidden"></canvas>
+        </div>
+
+        <!-- 3. Verifikasi Lokasi GPS (DI BAWAH FOTO) -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">3. Verifikasi Lokasi GPS</label>
             <button type="button" onclick="refreshStudentGPS()"
               class="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
               <i data-lucide="crosshair" class="w-3.5 h-3.5"></i> Perbarui GPS
@@ -311,70 +333,10 @@
           <div id="studentMap" class="w-full h-44 rounded-xl border border-slate-200 overflow-hidden bg-slate-100"></div>
         </div>
 
-        <!-- 3. Kamera Langsung + Watermark Otomatis -->
-        <div class="space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">3. Foto Kamera (Watermark Otomatis)</label>
-            <div class="flex items-center gap-2">
-              <button type="button" id="btnSwitchCam" onclick="switchCameraFacing()" class="hidden text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Putar Kamera
-              </button>
-              <button type="button" id="btnStartCam" onclick="startLiveCamera()" class="text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
-                <i data-lucide="camera" class="w-3.5 h-3.5"></i> Buka Kamera
-              </button>
-            </div>
-          </div>
-
-          <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-950 overflow-hidden relative min-h-[240px] flex items-center justify-center">
-            <!-- Placeholder awal -->
-            <div id="camPlaceholder" class="text-center p-6 text-slate-300 space-y-3">
-              <div class="w-12 h-12 rounded-2xl bg-white/10 mx-auto flex items-center justify-center">
-                <i data-lucide="camera" class="w-6 h-6 text-emerald-400"></i>
-              </div>
-              <div>
-                <p class="text-sm font-bold text-white">Ambil Foto Langsung dari Kamera</p>
-                <p class="text-xs text-slate-400 mt-1">Watermark lokasi GPS, jarak, nama & jam WIB akan dibubuhkan otomatis.</p>
-              </div>
-              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-                <button type="button" onclick="startLiveCamera()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
-                  <i data-lucide="video" class="w-4 h-4"></i> Kamera Langsung
-                </button>
-                <label class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                  <i data-lucide="smartphone" class="w-4 h-4"></i> Kamera Bawaan HP
-                  <input id="fallbackCameraInput" type="file" accept="image/*" capture="user" class="hidden" onchange="handleFallbackCameraFile(event)" />
-                </label>
-              </div>
-            </div>
-
-            <!-- Live Video Stream -->
-            <video id="cameraVideo" autoplay playsinline muted class="hidden w-full max-h-[380px] object-cover"></video>
-
-            <!-- Hasil Foto Ber-Watermark -->
-            <img id="watermarkedPreview" class="hidden w-full max-h-[420px] object-contain bg-black" alt="Pratinjau Foto Watermark" />
-
-            <!-- Tombol Capture overlay saat kamera aktif -->
-            <div id="camLiveControls" class="hidden absolute bottom-3 inset-x-0 flex items-center justify-center gap-3">
-              <button type="button" onclick="captureWatermarkedPhoto()"
-                class="px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-lg flex items-center gap-2 border-2 border-white">
-                <i data-lucide="aperture" class="w-4 h-4"></i> Jepret & Beri Watermark
-              </button>
-            </div>
-
-            <!-- Tombol Ulangi saat sudah dijepret -->
-            <div id="camRetakeControls" class="hidden absolute top-3 right-3 flex gap-2">
-              <button type="button" onclick="retakePhoto()"
-                class="px-3 py-1.5 rounded-xl bg-slate-900/85 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 backdrop-blur">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Ambil Ulang
-              </button>
-            </div>
-          </div>
-          <canvas id="watermarkCanvas" class="hidden"></canvas>
-        </div>
-
         <!-- 4. Keterangan / Alasan -->
         <div>
           <label id="stKeteranganLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">4. Catatan / Keterangan (Opsional)</label>
-          <textarea id="stKeteranganInput" rows="2" placeholder="Contoh: Hadir shift pagi di Bengkel Munisi / Alasan sakit atau keperluan sekolah..."
+          <textarea id="stKeteranganInput" rows="2" placeholder="Contoh: Shift pagi / Shift siang di Bengkel Munisi, atau alasan izin/sakit..."
             class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"></textarea>
         </div>
 
@@ -761,7 +723,7 @@
                   <th class="px-4 py-3">Tanggal</th>
                   <th class="px-4 py-3">Peserta PKL</th>
                   <th class="px-4 py-3">Status</th>
-                  <th class="px-4 py-3">Masuk / Pulang</th>
+                  <th class="px-4 py-3">Jam Presensi</th>
                   <th class="px-4 py-3">GPS & Jarak</th>
                   <th class="px-4 py-3">Foto Drive</th>
                   <th class="px-4 py-3">Keterangan</th>
@@ -785,7 +747,7 @@
           <form onsubmit="saveSettings(event)" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
             <div class="flex items-center justify-between">
               <div>
-                <h3 class="text-sm font-extrabold text-slate-900">Pengaturan Lokasi Geofence & Jam Kerja</h3>
+                <h3 class="text-sm font-extrabold text-slate-900">Pengaturan Lokasi Geofence & Jam Masuk</h3>
                 <p class="text-xs text-slate-500">Klik peta di samping atau gunakan GPS perangkat Anda</p>
               </div>
               <button type="button" onclick="useCurrentLocationForGeofence()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center gap-1.5">
@@ -817,26 +779,15 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-3">
+            <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Jam Masuk (WIB)</label>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Batas Jam Masuk (WIB)</label>
                 <input id="setWorkStart" type="time" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono-num" />
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Toleransi (Menit)</label>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Toleransi Terlambat (Menit)</label>
                 <input id="setLateTol" type="number" min="0" max="180" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono-num" />
               </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Jam Pulang (WIB)</label>
-                <input id="setWorkEnd" type="time" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono-num" />
-              </div>
-            </div>
-
-            <div class="flex flex-col gap-2 pt-1">
-              <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                <input id="setEnableCheckout" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" />
-                Aktifkan Presensi Pulang (Check-Out) untuk peserta Hadir
-              </label>
             </div>
 
             <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">
@@ -1125,10 +1076,8 @@ const state = {
   studentToday: null,
   studentHistory: [],
   attStatus: 'hadir',
-  attMode: 'checkin', // 'checkin' | 'checkout'
   gps: { lat: null, lng: null, accuracy: null, distanceM: null, address: '' },
-  cameraStream: null,
-  cameraFacing: 'user',
+  rawPhotoImg: null,
   capturedBase64: '',
   studentMap: null,
   studentMarker: null,
@@ -1329,9 +1278,10 @@ async function handleLogin(e) {
 }
 
 async function handleLogout() {
-  stopLiveCamera();
   await api('/api/auth', { method: 'POST', body: JSON.stringify({ action: 'logout' }) }).catch(() => {});
   state.user = null;
+  state.rawPhotoImg = null;
+  state.capturedBase64 = '';
   document.getElementById('studentApp').classList.add('hidden');
   document.getElementById('adminApp').classList.add('hidden');
   document.getElementById('loginView').classList.remove('hidden');
@@ -1388,7 +1338,7 @@ function bootPortal() {
 }
 
 /* ============================================================================
- * PORTAL SISWA: PRESENSI, GPS GEOFENCE, KAMERA WATERMARK
+ * PORTAL SISWA: PRESENSI MASUK (1x/HARI), KAMERA SMARTPHONE & GPS GEOFENCE
  * ============================================================================ */
 async function initStudentPortal() {
   const u = state.user;
@@ -1420,7 +1370,6 @@ function switchStudentTab(tab) {
     btn.className = `st-mob-btn py-1.5 rounded-xl flex flex-col items-center gap-0.5 ${active ? 'text-emerald-600 font-bold' : 'text-slate-400 font-semibold'}`;
   });
   if (tab === 'presensi' && state.studentMap) setTimeout(() => state.studentMap.invalidateSize(), 150);
-  if (tab !== 'presensi') stopLiveCamera();
 }
 
 async function loadStudentDashboard() {
@@ -1446,7 +1395,6 @@ function renderStudentTodayUI() {
   const notActiveBanner = document.getElementById('stNotActiveBanner');
   const doneBox = document.getElementById('stDoneTodayBox');
   const formWrap = document.getElementById('stAttendanceFormWrap');
-  const btnCheckout = document.getElementById('btnStartCheckout');
 
   if (u.status_pkl !== 'aktif_pkl') {
     notActiveBanner.classList.remove('hidden');
@@ -1465,81 +1413,38 @@ function renderStudentTodayUI() {
   if (!today) {
     card.innerHTML = `<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Status Hari Ini</p>
       <p class="text-sm font-extrabold text-amber-600 mt-1">Belum Presensi</p>
-      <p class="text-[11px] text-slate-500">Jam masuk: ${state.settings?.work_start_time || '07:30'} WIB</p>`;
+      <p class="text-[11px] text-slate-500">Presensi 1x sehari saat masuk</p>`;
     doneBox.classList.add('hidden');
     formWrap.classList.remove('hidden');
-    state.attMode = 'checkin';
-    document.getElementById('stStatusSelectorWrap').classList.remove('hidden');
-    document.getElementById('btnCancelCheckout').classList.add('hidden');
-    document.getElementById('stFormHeading').textContent = 'Form Presensi Kehadiran';
     return;
   }
 
-  // Sudah ada presensi hari ini
-  const canCheckout = today.status === 'hadir' && !today.check_out_at && (state.settings?.enable_checkout !== false);
+  // Sudah presensi hari ini (selesai untuk hari ini)
   card.innerHTML = `<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Status Hari Ini</p>
     <div class="mt-1 flex items-center gap-2">${attStatusBadge(today.status, today.is_late)}</div>
-    <p class="text-[11px] text-slate-500 mt-1">Masuk: ${fmtTimeWIB(today.check_in_at)}${today.check_out_at ? ' • Pulang: ' + fmtTimeWIB(today.check_out_at) : ''}</p>`;
+    <p class="text-[11px] text-slate-500 mt-1">Tercatat: ${fmtTimeWIB(today.check_in_at)}</p>`;
 
   doneBox.classList.remove('hidden');
+  formWrap.classList.add('hidden');
+
   document.getElementById('stDoneTitle').textContent = today.status === 'hadir'
-    ? (today.check_out_at ? 'Presensi Masuk & Pulang Selesai' : 'Presensi Masuk Tercatat')
+    ? 'Presensi Hari Ini Selesai Tercatat'
     : `Laporan ${attStatusLabel(today.status)} Tercatat`;
-  document.getElementById('stDoneSubtitle').textContent = `Dicatat pada ${fmtTimeWIB(today.check_in_at)}${today.check_in_distance_m != null ? ' • Jarak ' + Math.round(today.check_in_distance_m) + 'm' : ''}`;
+  document.getElementById('stDoneSubtitle').textContent = `Dicatat pada ${fmtTimeWIB(today.check_in_at)}${today.check_in_distance_m != null ? ' • Jarak ' + Math.round(today.check_in_distance_m) + ' m' : ''}`;
 
-  btnCheckout.classList.toggle('hidden', !canCheckout);
+  document.getElementById('stDonePhotos').innerHTML = today.check_in_photo_url ? `
+    <div class="rounded-xl border border-slate-200 p-3 flex items-center gap-3.5 bg-slate-50 cursor-pointer hover:bg-slate-100 transition"
+         onclick="openPhotoLightbox('${today.check_in_photo_url}', 'Foto Presensi — ${fmtTimeWIB(today.check_in_at)}', '${today.check_in_drive_id || ''}')">
+      <img src="${today.check_in_photo_url}" class="w-20 h-20 rounded-xl object-cover bg-slate-200 shrink-0" />
+      <div class="min-w-0">
+        <p class="text-xs font-extrabold text-slate-800">${today.status === 'hadir' ? 'Foto Presensi Masuk' : 'Foto Bukti Ketidakhadiran'}</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">${fmtTimeWIB(today.check_in_at)}</p>
+        ${today.keterangan ? `<p class="text-[11px] text-slate-600 mt-1 italic truncate">"${escapeHtml(today.keterangan)}"</p>` : ''}
+        <p class="text-[11px] text-emerald-700 font-bold mt-1">Klik untuk perbesar foto ↗</p>
+      </div>
+    </div>` : '';
 
-  let photosHtml = '';
-  if (today.check_in_photo_url) {
-    photosHtml += `
-      <div class="rounded-xl border border-slate-200 p-2.5 flex items-center gap-3 bg-slate-50 cursor-pointer hover:bg-slate-100"
-           onclick="openPhotoLightbox('${today.check_in_photo_url}', 'Foto Masuk / Bukti — ${fmtTimeWIB(today.check_in_at)}', '${today.check_in_drive_id || ''}')">
-        <img src="${today.check_in_photo_url}" class="w-16 h-16 rounded-lg object-cover bg-slate-200 shrink-0" />
-        <div class="min-w-0">
-          <p class="text-xs font-bold text-slate-800">${today.status === 'hadir' ? 'Foto Presensi Masuk' : 'Foto Bukti Ketidakhadiran'}</p>
-          <p class="text-[11px] text-slate-500">${fmtTimeWIB(today.check_in_at)}</p>
-          <p class="text-[11px] text-emerald-700 font-semibold mt-0.5">Klik untuk perbesar</p>
-        </div>
-      </div>`;
-  }
-  if (today.check_out_photo_url) {
-    photosHtml += `
-      <div class="rounded-xl border border-slate-200 p-2.5 flex items-center gap-3 bg-slate-50 cursor-pointer hover:bg-slate-100"
-           onclick="openPhotoLightbox('${today.check_out_photo_url}', 'Foto Pulang — ${fmtTimeWIB(today.check_out_at)}', '${today.check_out_drive_id || ''}')">
-        <img src="${today.check_out_photo_url}" class="w-16 h-16 rounded-lg object-cover bg-slate-200 shrink-0" />
-        <div class="min-w-0">
-          <p class="text-xs font-bold text-slate-800">Foto Presensi Pulang</p>
-          <p class="text-[11px] text-slate-500">${fmtTimeWIB(today.check_out_at)}</p>
-          <p class="text-[11px] text-emerald-700 font-semibold mt-0.5">Klik untuk perbesar</p>
-        </div>
-      </div>`;
-  }
-  document.getElementById('stDonePhotos').innerHTML = photosHtml;
-
-  if (state.attMode !== 'checkout') {
-    formWrap.classList.add('hidden');
-  }
   lucide.createIcons();
-}
-
-function activateCheckoutMode() {
-  state.attMode = 'checkout';
-  state.attStatus = 'hadir';
-  retakePhoto();
-  document.getElementById('stStatusSelectorWrap').classList.add('hidden');
-  document.getElementById('btnCancelCheckout').classList.remove('hidden');
-  document.getElementById('stFormHeading').textContent = 'Form Presensi Pulang (Check-Out)';
-  document.getElementById('stFormSubheading').textContent = 'Pastikan Anda masih berada di area PT Pindad Turen dan ambil foto pulang.';
-  document.getElementById('btnSubmitAttendanceText').textContent = 'Kirim Presensi Pulang & Simpan Foto';
-  document.getElementById('stAttendanceFormWrap').classList.remove('hidden');
-  if (state.studentMap) setTimeout(() => state.studentMap.invalidateSize(), 150);
-  refreshStudentGPS();
-}
-
-function cancelCheckoutMode() {
-  state.attMode = 'checkin';
-  stopLiveCamera();
-  document.getElementById('stAttendanceFormWrap').classList.add('hidden');
 }
 
 function selectAttendanceStatus(status) {
@@ -1555,6 +1460,7 @@ function selectAttendanceStatus(status) {
     ? '4. Catatan / Keterangan (Opsional)'
     : '4. Alasan / Keterangan Ketidakhadiran (Wajib Diisi) *';
   updateGpsDistanceUI();
+  rerenderWatermarkIfPhotoExists();
 }
 
 function initStudentMap() {
@@ -1590,6 +1496,7 @@ function refreshStudentGPS() {
       state.gps.lng = pos.coords.longitude;
       state.gps.accuracy = Math.round(pos.coords.accuracy || 0);
       updateGpsDistanceUI();
+      rerenderWatermarkIfPhotoExists();
 
       // Reverse geocoding gratis via OpenStreetMap Nominatim (non-blocking)
       try {
@@ -1598,6 +1505,7 @@ function refreshStudentGPS() {
         if (geo && geo.display_name) {
           state.gps.address = geo.display_name;
           document.getElementById('gpsAddressText').textContent = 'Alamat: ' + geo.display_name;
+          rerenderWatermarkIfPhotoExists();
         }
       } catch {
         state.gps.address = `Koordinat ${state.gps.lat.toFixed(6)}, ${state.gps.lng.toFixed(6)}`;
@@ -1625,7 +1533,7 @@ function updateGpsDistanceUI() {
   document.getElementById('gpsAccText').textContent = `±${state.gps.accuracy} meter`;
 
   const inRange = dist <= maxRad;
-  const mustBeInRange = state.attStatus === 'hadir' || state.attMode === 'checkout';
+  const mustBeInRange = state.attStatus === 'hadir';
   const dotEl = document.getElementById('gpsIndicatorDot');
   const statusEl = document.getElementById('gpsStatusText');
   const distBadge = document.getElementById('gpsDistanceBadge');
@@ -1658,47 +1566,6 @@ function updateGpsDistanceUI() {
   }
 }
 
-async function startLiveCamera() {
-  stopLiveCamera();
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: state.cameraFacing, width: { ideal: 1280 }, height: { ideal: 960 } },
-      audio: false
-    });
-    state.cameraStream = stream;
-    const video = document.getElementById('cameraVideo');
-    video.srcObject = stream;
-    video.classList.remove('hidden');
-    document.getElementById('camPlaceholder').classList.add('hidden');
-    document.getElementById('watermarkedPreview').classList.add('hidden');
-    document.getElementById('camLiveControls').classList.remove('hidden');
-    document.getElementById('camRetakeControls').classList.add('hidden');
-    document.getElementById('btnSwitchCam').classList.remove('hidden');
-  } catch (err) {
-    Swal.fire({
-      icon: 'warning',
-      title: 'Akses Kamera Langsung Ditolak',
-      text: 'Gunakan tombol "Kamera Bawaan HP" atau izinkan akses kamera pada pengaturan browser Anda.',
-      confirmButtonColor: '#059669'
-    });
-  }
-}
-
-function stopLiveCamera() {
-  if (state.cameraStream) {
-    state.cameraStream.getTracks().forEach(t => t.stop());
-    state.cameraStream = null;
-  }
-  const video = document.getElementById('cameraVideo');
-  if (video) { video.srcObject = null; video.classList.add('hidden'); }
-  document.getElementById('camLiveControls')?.classList.add('hidden');
-}
-
-function switchCameraFacing() {
-  state.cameraFacing = state.cameraFacing === 'user' ? 'environment' : 'user';
-  startLiveCamera();
-}
-
 function drawWatermarkToCanvas(sourceEl, srcWidth, srcHeight) {
   const maxW = 1080;
   const scale = srcWidth > maxW ? maxW / srcWidth : 1;
@@ -1719,9 +1586,7 @@ function drawWatermarkToCanvas(sourceEl, srcWidth, srcHeight) {
     timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
   }).replace(/\./g, ':') + ' WIB';
 
-  const statusTag = state.attMode === 'checkout'
-    ? 'PRESENSI PULANG'
-    : attStatusLabel(state.attStatus).toUpperCase();
+  const statusTag = attStatusLabel(state.attStatus).toUpperCase();
 
   // Header strip atas
   const topH = Math.max(44, Math.round(h * 0.065));
@@ -1747,7 +1612,7 @@ function drawWatermarkToCanvas(sourceEl, srcWidth, srcHeight) {
   const addrShort = (state.gps.address || 'Lokasi GPS Tercatat').slice(0, 92);
   const coordLine = state.gps.lat !== null
     ? `GPS: ${state.gps.lat.toFixed(6)}, ${state.gps.lng.toFixed(6)} (±${state.gps.accuracy}m) • Jarak Pindad: ${state.gps.distanceM ?? '-'} m`
-    : 'GPS: Tidak tersedia';
+    : 'GPS: Menunggu sinyal lokasi...';
 
   const boxH = Math.round(fontSizeMain * 2 + fontSizeSub * 4.5 + pad * 1.5);
   const grad = ctx.createLinearGradient(0, h - boxH - 20, 0, h);
@@ -1785,36 +1650,29 @@ function drawWatermarkToCanvas(sourceEl, srcWidth, srcHeight) {
   return canvas.toDataURL('image/jpeg', 0.82);
 }
 
-function captureWatermarkedPhoto() {
-  const video = document.getElementById('cameraVideo');
-  if (!video.videoWidth) return;
-  const dataUrl = drawWatermarkToCanvas(video, video.videoWidth, video.videoHeight);
+function rerenderWatermarkIfPhotoExists() {
+  if (!state.rawPhotoImg) return;
+  const dataUrl = drawWatermarkToCanvas(state.rawPhotoImg, state.rawPhotoImg.width, state.rawPhotoImg.height);
   state.capturedBase64 = dataUrl;
-  stopLiveCamera();
-
-  const img = document.getElementById('watermarkedPreview');
-  img.src = dataUrl;
-  img.classList.remove('hidden');
-  document.getElementById('camPlaceholder').classList.add('hidden');
-  document.getElementById('camRetakeControls').classList.remove('hidden');
-  lucide.createIcons();
+  const preview = document.getElementById('watermarkedPreview');
+  preview.src = dataUrl;
 }
 
-function handleFallbackCameraFile(e) {
+function handleSmartphoneCameraFile(e) {
   const file = e.target.files?.[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
     const imgObj = new Image();
     imgObj.onload = () => {
+      state.rawPhotoImg = imgObj;
       const dataUrl = drawWatermarkToCanvas(imgObj, imgObj.width, imgObj.height);
       state.capturedBase64 = dataUrl;
-      stopLiveCamera();
       const preview = document.getElementById('watermarkedPreview');
       preview.src = dataUrl;
       preview.classList.remove('hidden');
       document.getElementById('camPlaceholder').classList.add('hidden');
-      document.getElementById('camRetakeControls').classList.remove('hidden');
+      document.getElementById('btnRetakeTop').classList.remove('hidden');
       lucide.createIcons();
     };
     imgObj.src = reader.result;
@@ -1823,24 +1681,28 @@ function handleFallbackCameraFile(e) {
   e.target.value = '';
 }
 
-function retakePhoto() {
+function resetCapturedPhoto() {
+  state.rawPhotoImg = null;
   state.capturedBase64 = '';
   document.getElementById('watermarkedPreview').classList.add('hidden');
-  document.getElementById('camRetakeControls').classList.add('hidden');
+  document.getElementById('btnRetakeTop').classList.add('hidden');
   document.getElementById('camPlaceholder').classList.remove('hidden');
 }
 
 async function submitStudentAttendance() {
+  if (!state.capturedBase64) {
+    return Swal.fire({ icon: 'warning', title: 'Foto Wajib Diambil', text: 'Buka kamera smartphone dan ambil foto kehadiran terlebih dahulu.' });
+  }
   if (state.gps.lat === null || state.gps.lng === null) {
     return Swal.fire({ icon: 'warning', title: 'Lokasi GPS Belum Aktif', text: 'Klik "Perbarui GPS" dan izinkan akses lokasi terlebih dahulu.' });
   }
-  if (!state.capturedBase64) {
-    return Swal.fire({ icon: 'warning', title: 'Foto Wajib Diambil', text: 'Ambil foto dari kamera dengan watermark otomatis terlebih dahulu.' });
-  }
   const keterangan = document.getElementById('stKeteranganInput').value.trim();
-  if (state.attMode === 'checkin' && state.attStatus !== 'hadir' && !keterangan) {
+  if (state.attStatus !== 'hadir' && !keterangan) {
     return Swal.fire({ icon: 'warning', title: 'Keterangan Wajib Diisi', text: 'Mohon tuliskan alasan ketidakhadiran Anda.' });
   }
+
+  // Pastikan watermark foto menggunakan data GPS & jam paling mutakhir tepat sebelum dikirim
+  rerenderWatermarkIfPhotoExists();
 
   const btn = document.getElementById('btnSubmitAttendance');
   btn.disabled = true;
@@ -1851,7 +1713,6 @@ async function submitStudentAttendance() {
     const res = await api('/api/attendance', {
       method: 'POST',
       body: JSON.stringify({
-        mode: state.attMode,
         status: state.attStatus,
         latitude: state.gps.lat,
         longitude: state.gps.lng,
@@ -1862,10 +1723,8 @@ async function submitStudentAttendance() {
         device_info: navigator.userAgent
       })
     });
-    state.capturedBase64 = '';
-    state.attMode = 'checkin';
+    resetCapturedPhoto();
     document.getElementById('stKeteranganInput').value = '';
-    retakePhoto();
     Swal.fire({ icon: 'success', title: 'Presensi Berhasil!', text: res.message, confirmButtonColor: '#059669' });
     await loadStudentDashboard();
   } catch (err) {
@@ -1903,15 +1762,13 @@ function renderStudentHistory(summary) {
           ${attStatusBadge(r.status, r.is_late)}
         </div>
         <p class="text-xs text-slate-500 mt-1">
-          Masuk: <span class="font-mono-num font-semibold text-slate-700">${fmtTimeWIB(r.check_in_at)}</span>
-          ${r.check_out_at ? ` • Pulang: <span class="font-mono-num font-semibold text-slate-700">${fmtTimeWIB(r.check_out_at)}</span>` : ''}
+          Jam: <span class="font-mono-num font-semibold text-slate-700">${fmtTimeWIB(r.check_in_at)}</span>
           ${r.check_in_distance_m != null ? ` • Jarak: ${Math.round(r.check_in_distance_m)}m` : ''}
         </p>
         ${r.keterangan ? `<p class="text-[11px] text-slate-500 mt-0.5 italic">"${escapeHtml(r.keterangan)}"</p>` : ''}
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        ${r.check_in_photo_url ? `<img src="${r.check_in_photo_url}" onclick="openPhotoLightbox('${r.check_in_photo_url}','Masuk ${fmtDateID(r.attendance_date)}','${r.check_in_drive_id || ''}')" class="w-12 h-12 rounded-xl object-cover border border-slate-200 cursor-pointer hover:opacity-80" />` : ''}
-        ${r.check_out_photo_url ? `<img src="${r.check_out_photo_url}" onclick="openPhotoLightbox('${r.check_out_photo_url}','Pulang ${fmtDateID(r.attendance_date)}','${r.check_out_drive_id || ''}')" class="w-12 h-12 rounded-xl object-cover border border-slate-200 cursor-pointer hover:opacity-80" />` : ''}
+        ${r.check_in_photo_url ? `<img src="${r.check_in_photo_url}" onclick="openPhotoLightbox('${r.check_in_photo_url}','Presensi ${fmtDateID(r.attendance_date)}','${r.check_in_drive_id || ''}')" class="w-12 h-12 rounded-xl object-cover border border-slate-200 cursor-pointer hover:opacity-80" />` : ''}
       </div>
     </div>`).join('');
 }
@@ -1965,7 +1822,6 @@ function initAdminPortal() {
     document.getElementById('adminSidebar').classList.add('sidebar-collapsed');
   }
 
-  // Set default filter tanggal rekap ke hari ini
   const today = getJakartaDateISO();
   document.getElementById('attStartDate').value = today;
   document.getElementById('attEndDate').value = today;
@@ -1993,7 +1849,7 @@ function switchAdminMenu(menu) {
     dashboard: ['Dashboard Kehadiran PKL', 'Monitoring real-time kehadiran hari ini, pekan ini, dan bulan ini'],
     students: ['Data Peserta PKL', 'Kelola calon PKL, aktif PKL, pasca PKL & impor massal Excel'],
     attendance: ['Rekap & Log Presensi', 'Filter riwayat kehadiran, foto Google Drive, dan ekspor laporan'],
-    settings: ['Geofence GPS & Pengaturan', 'Atur titik koordinat PT Pindad Turen, radius, jam kerja, dan admin']
+    settings: ['Geofence GPS & Pengaturan', 'Atur titik koordinat PT Pindad Turen, radius, jam masuk, dan admin']
   };
   document.getElementById('admPageTitle').textContent = titles[menu][0];
   document.getElementById('admPageSub').textContent = titles[menu][1];
@@ -2061,7 +1917,7 @@ function renderDashboardPeriod() {
     ? {
         title: 'Belum Presensi Hari Ini',
         val: (d.notCheckedInToday || []).length,
-        sub: `Sudah pulang: ${p.sudah_pulang || 0} peserta`,
+        sub: `Sudah presensi: ${p.total_recorded || 0} dari ${aktif} aktif`,
         icon: 'clock-alert', color: 'rose'
       }
     : {
@@ -2270,7 +2126,6 @@ async function loadAdminStudents() {
     const res = await api(`/api/students?${params}`);
     state.studentsCache = res.students || [];
 
-    // Populate dropdown filter sekali atau pertahankan pilihan
     const schSel = document.getElementById('stFilterSekolah');
     const divSel = document.getElementById('stFilterDivisi');
     const curSch = schSel.value;
@@ -2606,7 +2461,7 @@ function setAttDatePreset(preset) {
   let start = today;
   if (preset === 'week') {
     const d = new Date(today + 'T00:00:00');
-    const day = d.getDay() || 7; // Senin = 1
+    const day = d.getDay() || 7;
     d.setDate(d.getDate() - (day - 1));
     start = d.toISOString().slice(0, 10);
   } else if (preset === 'month') {
@@ -2647,19 +2502,13 @@ function renderAdminAttendanceTable() {
         <p class="text-[11px] text-slate-500">${escapeHtml(r.id_pkl)} • ${escapeHtml(r.asal_sekolah)}</p>
       </td>
       <td class="px-4 py-3">${attStatusBadge(r.status, r.is_late)}</td>
-      <td class="px-4 py-3 font-mono-num text-[11px]">
-        <div>M: <b>${fmtTimeWIB(r.check_in_at)}</b></div>
-        ${r.check_out_at ? `<div class="text-slate-500">P: ${fmtTimeWIB(r.check_out_at)}</div>` : ''}
-      </td>
+      <td class="px-4 py-3 font-mono-num text-[11px] font-bold text-slate-800">${fmtTimeWIB(r.check_in_at)}</td>
       <td class="px-4 py-3 text-[11px]">
         ${r.check_in_distance_m != null ? `<span class="font-mono-num font-bold">${Math.round(r.check_in_distance_m)} m</span>` : '-'}
         ${r.check_in_lat ? `<br><a href="https://www.google.com/maps?q=${r.check_in_lat},${r.check_in_lng}" target="_blank" class="text-emerald-700 hover:underline">Lihat Peta ↗</a>` : ''}
       </td>
       <td class="px-4 py-3">
-        <div class="flex items-center gap-1.5">
-          ${r.check_in_photo_url ? `<img src="${r.check_in_photo_url}" onclick="openPhotoLightbox('${r.check_in_photo_url}','Masuk — ${escapeHtml(r.nama_lengkap)} (${fmtDateID(r.attendance_date)})','${r.check_in_drive_id || ''}')" class="w-10 h-10 rounded-lg object-cover border cursor-pointer" title="Foto Masuk / Bukti" />` : '<span class="text-slate-400">-</span>'}
-          ${r.check_out_photo_url ? `<img src="${r.check_out_photo_url}" onclick="openPhotoLightbox('${r.check_out_photo_url}','Pulang — ${escapeHtml(r.nama_lengkap)} (${fmtDateID(r.attendance_date)})','${r.check_out_drive_id || ''}')" class="w-10 h-10 rounded-lg object-cover border cursor-pointer" title="Foto Pulang" />` : ''}
-        </div>
+        ${r.check_in_photo_url ? `<img src="${r.check_in_photo_url}" onclick="openPhotoLightbox('${r.check_in_photo_url}','${escapeHtml(r.nama_lengkap)} (${fmtDateID(r.attendance_date)})','${r.check_in_drive_id || ''}')" class="w-10 h-10 rounded-lg object-cover border cursor-pointer" title="Foto Bukti" />` : '<span class="text-slate-400">-</span>'}
       </td>
       <td class="px-4 py-3 max-w-[180px] truncate text-slate-600" title="${escapeHtml(r.keterangan || '')}">${escapeHtml(r.keterangan || '-')}</td>
       <td class="px-4 py-3 text-right">
@@ -2726,7 +2575,6 @@ function exportAttendanceExcel() {
   const start = document.getElementById('attStartDate').value;
   const end = document.getElementById('attEndDate').value;
 
-  // Sheet 1: Rekap per Siswa
   const byStudent = {};
   for (const r of state.attendanceCache) {
     if (!byStudent[r.id_pkl]) {
@@ -2744,7 +2592,6 @@ function exportAttendanceExcel() {
     else if (r.status === 'keperluan_pribadi') row['Keperluan Pribadi']++;
   }
 
-  // Sheet 2: Detail Log
   const detailRows = state.attendanceCache.map(r => ({
     'Tanggal': fmtDateID(r.attendance_date),
     'ID PKL': r.id_pkl,
@@ -2752,8 +2599,7 @@ function exportAttendanceExcel() {
     'Asal Sekolah/Kampus': r.asal_sekolah,
     'Divisi': r.divisi_penempatan || '-',
     'Status': attStatusLabel(r.status, r.is_late),
-    'Jam Masuk': fmtTimeWIB(r.check_in_at),
-    'Jam Pulang': r.check_out_at ? fmtTimeWIB(r.check_out_at) : '-',
+    'Jam Presensi': fmtTimeWIB(r.check_in_at),
     'Jarak (m)': r.check_in_distance_m != null ? Math.round(r.check_in_distance_m) : '-',
     'Koordinat GPS': r.check_in_lat ? `${r.check_in_lat}, ${r.check_in_lng}` : '-',
     'Keterangan': r.keterangan || '-',
@@ -2768,13 +2614,13 @@ function exportAttendanceExcel() {
 
 function exportAttendanceCSV() {
   if (!state.attendanceCache.length) return toast('warning', 'Tidak ada data untuk diekspor.');
-  const headers = ['Tanggal', 'ID PKL', 'Nama Lengkap', 'Asal Sekolah', 'Divisi', 'Status', 'Jam Masuk', 'Jam Pulang', 'Jarak (m)', 'Keterangan'];
+  const headers = ['Tanggal', 'ID PKL', 'Nama Lengkap', 'Asal Sekolah', 'Divisi', 'Status', 'Jam Presensi', 'Jarak (m)', 'Keterangan'];
   const lines = [headers.join(';')];
   for (const r of state.attendanceCache) {
     lines.push([
       fmtDateID(r.attendance_date), r.id_pkl, r.nama_lengkap, r.asal_sekolah,
       r.divisi_penempatan || '-', attStatusLabel(r.status, r.is_late),
-      fmtTimeWIB(r.check_in_at), r.check_out_at ? fmtTimeWIB(r.check_out_at) : '-',
+      fmtTimeWIB(r.check_in_at),
       r.check_in_distance_m != null ? Math.round(r.check_in_distance_m) : '-',
       String(r.keterangan || '-').replace(/[;\r\n]+/g, ' ')
     ].join(';'));
@@ -2815,8 +2661,6 @@ async function loadAdminSettings() {
     document.getElementById('setRadius').value = s.geofence_radius_m ?? 350;
     document.getElementById('setWorkStart').value = s.work_start_time || '07:30';
     document.getElementById('setLateTol').value = s.late_tolerance_min ?? 15;
-    document.getElementById('setWorkEnd').value = s.work_end_time || '16:00';
-    document.getElementById('setEnableCheckout').checked = s.enable_checkout !== false;
 
     document.getElementById('admUsersList').innerHTML = (res.admins || []).map(a => `
       <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between">
@@ -2896,8 +2740,8 @@ async function saveSettings(e) {
         geofence_radius_m: Number(document.getElementById('setRadius').value),
         work_start_time: document.getElementById('setWorkStart').value,
         late_tolerance_min: Number(document.getElementById('setLateTol').value),
-        work_end_time: document.getElementById('setWorkEnd').value,
-        enable_checkout: document.getElementById('setEnableCheckout').checked,
+        work_end_time: '16:00',
+        enable_checkout: false,
         require_gps_for_absent: true
       })
     });
