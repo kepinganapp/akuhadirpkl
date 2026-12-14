@@ -3,12 +3,31 @@ import { requireAuth } from './_lib/auth.js';
 import { haversineDistanceMeters, isLateCheckIn } from './_lib/geo.js';
 import { uploadPhotoToGoogleDrive } from './_lib/gdrive.js';
 
-const VALID_ATTENDANCE_STATUS = new Set([
-  'hadir',
-  'sakit',
-  'keperluan_sekolah',
-  'keperluan_pribadi'
-]);
+let shiftColumnEnsured = false;
+
+async function ensureShiftColumn(sql) {
+  if (shiftColumnEnsured) return;
+  try {
+    await sql`ALTER TABLE attendances ADD COLUMN IF NOT EXISTS shift VARCHAR(20)`;
+  } catch (e) {
+    console.warn('ensureShiftColumn warning:', e.message);
+  }
+  shiftColumnEnsured = true;
+}
+
+function parseStatusAndShift(rawStatus, rawShift) {
+  const s = String(rawStatus || 'hadir_pagi').trim().toLowerCase();
+  if (s === 'hadir_pagi') return { status: 'hadir', shift: 'pagi' };
+  if (s === 'hadir_siang') return { status: 'hadir', shift: 'siang' };
+  if (s === 'hadir') {
+    const sh = String(rawShift || 'pagi').trim().toLowerCase();
+    return { status: 'hadir', shift: sh === 'siang' ? 'siang' : 'pagi' };
+  }
+  if (s === 'sakit' || s === 'keperluan_sekolah' || s === 'keperluan_pribadi') {
+    return { status: s, shift: null };
+  }
+  return { status: 'hadir', shift: 'pagi' };
+}
 
 function sanitizeSlug(str) {
   return String(str || '')
@@ -26,6 +45,8 @@ export default async function handler(req, res) {
   const sql = getDb();
 
   try {
+    await ensureShiftColumn(sql);
+
     if (req.method === 'GET') {
       const url = new URL(req.url, `http://${req.headers.host}`);
       const { dateStr } = getJakartaNow();
@@ -49,6 +70,8 @@ export default async function handler(req, res) {
           sql`
             SELECT
               COUNT(*) FILTER (WHERE status = 'hadir')::int AS hadir,
+              COUNT(*) FILTER (WHERE status = 'hadir' AND COALESCE(shift, 'pagi') = 'pagi')::int AS hadir_pagi,
+              COUNT(*) FILTER (WHERE status = 'hadir' AND shift = 'siang')::int AS hadir_siang,
               COUNT(*) FILTER (WHERE status = 'hadir' AND is_late = TRUE)::int AS terlambat,
               COUNT(*) FILTER (WHERE status = 'sakit')::int AS sakit,
               COUNT(*) FILTER (WHERE status = 'keperluan_sekolah')::int AS keperluan_sekolah,
@@ -65,7 +88,8 @@ export default async function handler(req, res) {
           today: todayRows[0] || null,
           history: historyRows,
           monthSummary: summaryRows[0] || {
-            hadir: 0, terlambat: 0, sakit: 0, keperluan_sekolah: 0, keperluan_pribadi: 0
+            hadir: 0, hadir_pagi: 0, hadir_siang: 0, terlambat: 0,
+            sakit: 0, keperluan_sekolah: 0, keperluan_pribadi: 0
           },
           settings: settingsRows[0] || null
         });
@@ -74,7 +98,7 @@ export default async function handler(req, res) {
       // Mode Admin: rekap & filter log presensi
       const startDate = url.searchParams.get('start_date') || dateStr;
       const endDate = url.searchParams.get('end_date') || dateStr;
-      const status = url.searchParams.get('status') || '';
+      const statusFilter = url.searchParams.get('status') || '';
       const sekolah = (url.searchParams.get('sekolah') || '').trim();
       const divisi = (url.searchParams.get('divisi') || '').trim();
       const q = (url.searchParams.get('q') || '').trim();
@@ -88,7 +112,12 @@ export default async function handler(req, res) {
         JOIN students s ON s.id = a.student_id
         WHERE a.attendance_date >= ${startDate}::date
           AND a.attendance_date <= ${endDate}::date
-          AND (${status} = '' OR a.status = ${status})
+          AND (
+            ${statusFilter} = ''
+            OR (${statusFilter} = 'hadir_pagi' AND a.status = 'hadir' AND COALESCE(a.shift, 'pagi') = 'pagi')
+            OR (${statusFilter} = 'hadir_siang' AND a.status = 'hadir' AND a.shift = 'siang')
+            OR (${statusFilter} NOT IN ('hadir_pagi', 'hadir_siang') AND a.status = ${statusFilter})
+          )
           AND (${sekolah} = '' OR s.asal_sekolah = ${sekolah})
           AND (${divisi} = '' OR s.divisi_penempatan = ${divisi})
           AND (
@@ -113,21 +142,22 @@ export default async function handler(req, res) {
       if (session.role === 'admin' && body.action === 'admin_upsert') {
         const studentId = Number(body.student_id);
         const attDate = body.attendance_date || dateStr;
-        const status = VALID_ATTENDANCE_STATUS.has(body.status) ? body.status : 'hadir';
-        const isLate = Boolean(body.is_late);
+        const { status, shift } = parseStatusAndShift(body.status, body.shift);
+        const isLate = status === 'hadir' && shift === 'pagi' ? Boolean(body.is_late) : false;
         const keterangan = String(body.keterangan || 'Diinput oleh Administrator').trim();
 
         if (!studentId) return sendJson(res, 400, { ok: false, error: 'Pilih siswa terlebih dahulu.' });
 
         await sql`
           INSERT INTO attendances (
-            student_id, attendance_date, status, is_late, keterangan, created_by
+            student_id, attendance_date, status, shift, is_late, keterangan, created_by
           ) VALUES (
-            ${studentId}, ${attDate}::date, ${status}, ${isLate}, ${keterangan}, 'admin'
+            ${studentId}, ${attDate}::date, ${status}, ${shift}, ${isLate}, ${keterangan}, 'admin'
           )
           ON CONFLICT (student_id, attendance_date)
           DO UPDATE SET
             status = EXCLUDED.status,
+            shift = EXCLUDED.shift,
             is_late = EXCLUDED.is_late,
             keterangan = EXCLUDED.keterangan,
             updated_at = NOW()
@@ -165,7 +195,7 @@ export default async function handler(req, res) {
         });
       }
 
-      const status = VALID_ATTENDANCE_STATUS.has(body.status) ? body.status : 'hadir';
+      const { status, shift } = parseStatusAndShift(body.status, body.shift);
       const lat = body.latitude !== undefined && body.latitude !== null ? Number(body.latitude) : null;
       const lng = body.longitude !== undefined && body.longitude !== null ? Number(body.longitude) : null;
       const accuracy = body.accuracy !== undefined && body.accuracy !== null ? Number(body.accuracy) : null;
@@ -189,7 +219,7 @@ export default async function handler(req, res) {
         Number(settings.geofence_lng)
       );
 
-      // Validasi radius GPS khusus untuk status HADIR
+      // Validasi radius GPS khusus untuk status HADIR (Shift Pagi / Shift Siang)
       if (status === 'hadir') {
         const maxRadius = Number(settings.geofence_radius_m || 350);
         if (distanceM > maxRadius) {
@@ -218,27 +248,39 @@ export default async function handler(req, res) {
         });
       }
 
-      const lateFlag = status === 'hadir'
+      // Keterlambatan hanya dihitung untuk Shift Pagi (Shift Siang tidak ditandai terlambat)
+      const lateFlag = status === 'hadir' && shift === 'pagi'
         ? isLateCheckIn(timeStr, settings.work_start_time, settings.late_tolerance_min)
         : false;
 
-      const fileName = `${status.toUpperCase()}_${dateStr}_${sanitizeSlug(student.id_pkl)}_${sanitizeSlug(student.nama_lengkap)}.jpg`;
-      const uploaded = await uploadPhotoToGoogleDrive({
-        base64Data: photoBase64,
-        fileName,
-        mimeType: 'image/jpeg',
-        subFolder: dateStr.slice(0, 7)
-      });
+      const filePrefix = status === 'hadir' ? `HADIR_${(shift || 'pagi').toUpperCase()}` : status.toUpperCase();
+      const fileName = `${filePrefix}_${dateStr}_${sanitizeSlug(student.id_pkl)}_${sanitizeSlug(student.nama_lengkap)}.jpg`;
+
+      let uploaded;
+      try {
+        uploaded = await uploadPhotoToGoogleDrive({
+          base64Data: photoBase64,
+          fileName,
+          mimeType: 'image/jpeg',
+          subFolder: dateStr.slice(0, 7)
+        });
+      } catch (uploadErr) {
+        console.error('Photo upload error:', uploadErr);
+        return sendJson(res, 500, {
+          ok: false,
+          error: 'Gagal menyimpan foto presensi. Silakan coba lagi atau hubungi administrator.'
+        });
+      }
 
       const inserted = await sql`
         INSERT INTO attendances (
-          student_id, attendance_date, status, is_late,
+          student_id, attendance_date, status, shift, is_late,
           check_in_at, check_in_lat, check_in_lng, check_in_accuracy,
           check_in_distance_m, check_in_address,
           check_in_photo_url, check_in_drive_id,
           keterangan, device_info, created_by
         ) VALUES (
-          ${student.id}, ${dateStr}::date, ${status}, ${lateFlag},
+          ${student.id}, ${dateStr}::date, ${status}, ${shift}, ${lateFlag},
           NOW(), ${lat}, ${lng}, ${accuracy},
           ${distanceM}, ${address || null},
           ${uploaded.photoUrl}, ${uploaded.fileId},
@@ -247,11 +289,12 @@ export default async function handler(req, res) {
         RETURNING *
       `;
 
+      const shiftLabel = shift === 'siang' ? 'Shift Siang' : 'Shift Pagi';
       return sendJson(res, 201, {
         ok: true,
         message: status === 'hadir'
-          ? 'Presensi masuk berhasil dicatat & foto tersimpan di Google Drive.'
-          : 'Laporan ketidakhadiran berhasil dikirim & foto bukti tersimpan di Google Drive.',
+          ? `Presensi Hadir ${shiftLabel} berhasil dicatat.`
+          : 'Laporan ketidakhadiran berhasil dikirim.',
         attendance: inserted[0]
       });
     }
