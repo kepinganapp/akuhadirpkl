@@ -1,6 +1,18 @@
 import { getDb, sendJson, getJakartaNow } from './_lib/db.js';
 import { requireAuth } from './_lib/auth.js';
 
+let shiftColumnEnsured = false;
+
+async function ensureShiftColumn(sql) {
+  if (shiftColumnEnsured) return;
+  try {
+    await sql`ALTER TABLE attendances ADD COLUMN IF NOT EXISTS shift VARCHAR(20)`;
+  } catch (e) {
+    console.warn('ensureShiftColumn warning:', e.message);
+  }
+  shiftColumnEnsured = true;
+}
+
 export default async function handler(req, res) {
   const session = requireAuth(req, res, 'admin');
   if (!session) return;
@@ -12,6 +24,7 @@ export default async function handler(req, res) {
   const sql = getDb();
 
   try {
+    await ensureShiftColumn(sql);
     const { dateStr } = getJakartaNow();
 
     const [
@@ -37,26 +50,29 @@ export default async function handler(req, res) {
         WHERE is_active = TRUE
       `,
 
-      // 2. Kehadiran Hari Ini
+      // 2. Kehadiran Hari Ini (termasuk rincian Shift Pagi & Shift Siang)
       sql`
         SELECT
           COUNT(*)::int AS total_recorded,
           COUNT(*) FILTER (WHERE status = 'hadir')::int AS hadir,
+          COUNT(*) FILTER (WHERE status = 'hadir' AND COALESCE(shift, 'pagi') = 'pagi')::int AS hadir_pagi,
+          COUNT(*) FILTER (WHERE status = 'hadir' AND shift = 'siang')::int AS hadir_siang,
           COUNT(*) FILTER (WHERE status = 'hadir' AND is_late = FALSE)::int AS tepat_waktu,
           COUNT(*) FILTER (WHERE status = 'hadir' AND is_late = TRUE)::int AS terlambat,
           COUNT(*) FILTER (WHERE status = 'sakit')::int AS sakit,
           COUNT(*) FILTER (WHERE status = 'keperluan_sekolah')::int AS keperluan_sekolah,
-          COUNT(*) FILTER (WHERE status = 'keperluan_pribadi')::int AS keperluan_pribadi,
-          COUNT(*) FILTER (WHERE status = 'hadir' AND check_out_at IS NOT NULL)::int AS sudah_pulang
+          COUNT(*) FILTER (WHERE status = 'keperluan_pribadi')::int AS keperluan_pribadi
         FROM attendances
         WHERE attendance_date = ${dateStr}::date
       `,
 
-      // 3. Kehadiran Pekan Ini (Senin - Minggu sesuai ISO week di Asia/Jakarta)
+      // 3. Kehadiran Pekan Ini (Senin - Hari Ini)
       sql`
         SELECT
           COUNT(*)::int AS total_recorded,
           COUNT(*) FILTER (WHERE status = 'hadir')::int AS hadir,
+          COUNT(*) FILTER (WHERE status = 'hadir' AND COALESCE(shift, 'pagi') = 'pagi')::int AS hadir_pagi,
+          COUNT(*) FILTER (WHERE status = 'hadir' AND shift = 'siang')::int AS hadir_siang,
           COUNT(*) FILTER (WHERE status = 'hadir' AND is_late = FALSE)::int AS tepat_waktu,
           COUNT(*) FILTER (WHERE status = 'hadir' AND is_late = TRUE)::int AS terlambat,
           COUNT(*) FILTER (WHERE status = 'sakit')::int AS sakit,
@@ -72,6 +88,8 @@ export default async function handler(req, res) {
         SELECT
           COUNT(*)::int AS total_recorded,
           COUNT(*) FILTER (WHERE status = 'hadir')::int AS hadir,
+          COUNT(*) FILTER (WHERE status = 'hadir' AND COALESCE(shift, 'pagi') = 'pagi')::int AS hadir_pagi,
+          COUNT(*) FILTER (WHERE status = 'hadir' AND shift = 'siang')::int AS hadir_siang,
           COUNT(*) FILTER (WHERE status = 'hadir' AND is_late = FALSE)::int AS tepat_waktu,
           COUNT(*) FILTER (WHERE status = 'hadir' AND is_late = TRUE)::int AS terlambat,
           COUNT(*) FILTER (WHERE status = 'sakit')::int AS sakit,
@@ -82,7 +100,7 @@ export default async function handler(req, res) {
           AND attendance_date <= ${dateStr}::date
       `,
 
-      // 5. Tren Kehadiran 14 Hari Terakhir
+      // 5. Tren Kehadiran 14 Hari Terakhir (Shift Pagi vs Shift Siang vs Sakit vs Izin)
       sql`
         WITH days AS (
           SELECT generate_series(
@@ -93,8 +111,8 @@ export default async function handler(req, res) {
         )
         SELECT
           TO_CHAR(d.dt, 'YYYY-MM-DD') AS date,
-          COUNT(a.id) FILTER (WHERE a.status = 'hadir' AND a.is_late = FALSE)::int AS tepat_waktu,
-          COUNT(a.id) FILTER (WHERE a.status = 'hadir' AND a.is_late = TRUE)::int AS terlambat,
+          COUNT(a.id) FILTER (WHERE a.status = 'hadir' AND COALESCE(a.shift, 'pagi') = 'pagi')::int AS hadir_pagi,
+          COUNT(a.id) FILTER (WHERE a.status = 'hadir' AND a.shift = 'siang')::int AS hadir_siang,
           COUNT(a.id) FILTER (WHERE a.status = 'sakit')::int AS sakit,
           COUNT(a.id) FILTER (WHERE a.status IN ('keperluan_sekolah', 'keperluan_pribadi'))::int AS izin
         FROM days d
@@ -139,10 +157,10 @@ export default async function handler(req, res) {
       // 9. Feed Presensi Terbaru (15 Terakhir)
       sql`
         SELECT
-          a.id, a.attendance_date, a.status, a.is_late,
-          a.check_in_at, a.check_out_at, a.check_in_distance_m,
+          a.id, a.attendance_date, a.status, a.shift, a.is_late,
+          a.check_in_at, a.check_in_distance_m,
           a.check_in_lat, a.check_in_lng, a.check_in_address,
-          a.check_in_photo_url, a.check_out_photo_url, a.keterangan,
+          a.check_in_photo_url, a.check_in_drive_id, a.keterangan,
           s.id_pkl, s.nama_lengkap, s.asal_sekolah, s.divisi_penempatan
         FROM attendances a
         JOIN students s ON s.id = a.student_id
