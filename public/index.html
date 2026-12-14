@@ -224,50 +224,65 @@
       <div id="stAttendanceFormWrap" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-5">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">Form Presensi Masuk</h3>
-          <p class="text-xs text-slate-500">Pilih status kehadiran, ambil foto kamera smartphone, lalu pastikan lokasi GPS sesuai.</p>
+          <p class="text-xs text-slate-500">Pilih status kehadiran sesuai jadwal shift dari pembimbing lapangan, ambil foto kamera, lalu pastikan lokasi GPS sesuai.</p>
         </div>
 
-        <!-- 1. Pilihan Status Kehadiran -->
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Pilih Status Kehadiran</label>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <button type="button" onclick="selectAttendanceStatus('hadir')" data-att-status="hadir"
-              class="att-status-btn p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-left transition shadow-sm">
+        <!-- 1. Pilihan Status Kehadiran (Hadir Shift Pagi, Hadir Shift Siang, dan Tidak Hadir) -->
+        <div class="space-y-2.5">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">1. Pilih Status Kehadiran</label>
+
+          <!-- Baris Hadir: Shift Pagi & Shift Siang -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="selectAttendanceStatus('hadir_pagi')" data-att-status="hadir_pagi"
+              class="att-status-btn p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-left transition shadow-sm">
               <div class="flex items-center justify-between mb-1">
-                <i data-lucide="check-circle" class="w-5 h-5 text-emerald-600"></i>
+                <i data-lucide="sunrise" class="w-5 h-5 text-emerald-600"></i>
                 <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">GPS Area</span>
               </div>
-              <p class="text-sm font-bold text-slate-900">Hadir</p>
-              <p class="text-[11px] text-slate-500">Di area PT Pindad</p>
+              <p class="text-sm font-bold text-slate-900">Hadir Shift Pagi</p>
+              <p class="text-[11px] text-slate-500">Masuk pagi di PT Pindad</p>
             </button>
 
+            <button type="button" onclick="selectAttendanceStatus('hadir_siang')" data-att-status="hadir_siang"
+              class="att-status-btn p-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-teal-400 text-left transition">
+              <div class="flex items-center justify-between mb-1">
+                <i data-lucide="sun" class="w-5 h-5 text-teal-600"></i>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-600 text-white">GPS Area</span>
+              </div>
+              <p class="text-sm font-bold text-slate-900">Hadir Shift Siang</p>
+              <p class="text-[11px] text-slate-500">Masuk siang di PT Pindad</p>
+            </button>
+          </div>
+
+          <!-- Baris Tidak Hadir -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <button type="button" onclick="selectAttendanceStatus('sakit')" data-att-status="sakit"
               class="att-status-btn p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-rose-300 text-left transition">
               <div class="flex items-center justify-between mb-1">
-                <i data-lucide="stethoscope" class="w-5 h-5 text-rose-500"></i>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Izin</span>
+                <i data-lucide="stethoscope" class="w-4 h-4 text-rose-500"></i>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Tidak Hadir</span>
               </div>
-              <p class="text-sm font-bold text-slate-900">Sakit</p>
+              <p class="text-xs sm:text-sm font-bold text-slate-900">Sakit</p>
               <p class="text-[11px] text-slate-500">Foto bukti / surat</p>
             </button>
 
             <button type="button" onclick="selectAttendanceStatus('keperluan_sekolah')" data-att-status="keperluan_sekolah"
               class="att-status-btn p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-left transition">
               <div class="flex items-center justify-between mb-1">
-                <i data-lucide="school" class="w-5 h-5 text-indigo-500"></i>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Izin</span>
+                <i data-lucide="school" class="w-4 h-4 text-indigo-500"></i>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">Tidak Hadir</span>
               </div>
-              <p class="text-sm font-bold text-slate-900">Sekolah / Kampus</p>
+              <p class="text-xs sm:text-sm font-bold text-slate-900">Sekolah / Kampus</p>
               <p class="text-[11px] text-slate-500">Ujian / bimbingan</p>
             </button>
 
             <button type="button" onclick="selectAttendanceStatus('keperluan_pribadi')" data-att-status="keperluan_pribadi"
               class="att-status-btn p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-amber-300 text-left transition">
               <div class="flex items-center justify-between mb-1">
-                <i data-lucide="user-x" class="w-5 h-5 text-amber-500"></i>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Izin</span>
+                <i data-lucide="user-x" class="w-4 h-4 text-amber-500"></i>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Tidak Hadir</span>
               </div>
-              <p class="text-sm font-bold text-slate-900">Keperluan Pribadi</p>
+              <p class="text-xs sm:text-sm font-bold text-slate-900">Keperluan Pribadi</p>
               <p class="text-[11px] text-slate-500">Urusan keluarga/lain</p>
             </button>
           </div>
@@ -336,15 +351,15 @@
         <!-- 4. Keterangan / Alasan -->
         <div>
           <label id="stKeteranganLabel" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">4. Catatan / Keterangan (Opsional)</label>
-          <textarea id="stKeteranganInput" rows="2" placeholder="Contoh: Shift pagi / Shift siang di Bengkel Munisi, atau alasan izin/sakit..."
+          <textarea id="stKeteranganInput" rows="2" placeholder="Contoh: Tugas di Bengkel Munisi, atau alasan sakit/izin..."
             class="w-full rounded-xl border border-slate-200 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500"></textarea>
         </div>
 
-        <!-- Submit -->
+        <!-- Submit (Tanpa penyebutan Google Drive di sisi siswa) -->
         <button type="button" id="btnSubmitAttendance" onclick="submitStudentAttendance()"
           class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
           <i data-lucide="send" class="w-4 h-4"></i>
-          <span id="btnSubmitAttendanceText">Kirim Presensi & Simpan Foto ke Drive</span>
+          <span id="btnSubmitAttendanceText">Kirim Presensi</span>
         </button>
       </div>
     </div>
@@ -533,7 +548,7 @@
             <div class="flex items-center justify-between mb-4">
               <div>
                 <h3 class="text-sm font-extrabold text-slate-900">Tren Kehadiran 14 Hari Terakhir</h3>
-                <p class="text-xs text-slate-500">Perbandingan tepat waktu, terlambat, sakit, dan izin</p>
+                <p class="text-xs text-slate-500">Perbandingan Hadir Shift Pagi, Hadir Shift Siang, Sakit, dan Izin</p>
               </div>
             </div>
             <div class="h-64"><canvas id="chartTrend"></canvas></div>
@@ -542,7 +557,7 @@
           <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col">
             <div class="mb-3">
               <h3 class="text-sm font-extrabold text-slate-900" id="chartDonutTitle">Komposisi Kehadiran (Hari Ini)</h3>
-              <p class="text-xs text-slate-500">Distribusi status presensi tercatat</p>
+              <p class="text-xs text-slate-500">Distribusi shift pagi, shift siang, sakit & izin</p>
             </div>
             <div class="h-56 flex-1 flex items-center justify-center"><canvas id="chartDonut"></canvas></div>
           </div>
@@ -601,7 +616,7 @@
                 <tr>
                   <th class="px-4 py-3">Peserta</th>
                   <th class="px-4 py-3">Tanggal & Jam</th>
-                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3">Status / Shift</th>
                   <th class="px-4 py-3">Jarak & Lokasi GPS</th>
                   <th class="px-4 py-3">Bukti Foto</th>
                   <th class="px-4 py-3">Keterangan</th>
@@ -705,7 +720,9 @@
             <input id="attEndDate" type="date" onchange="loadAdminAttendance()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
             <select id="attStatusFilter" onchange="loadAdminAttendance()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white">
               <option value="">Semua Status</option>
-              <option value="hadir">Hadir</option>
+              <option value="hadir">Semua Hadir (Pagi & Siang)</option>
+              <option value="hadir_pagi">Hadir Shift Pagi</option>
+              <option value="hadir_siang">Hadir Shift Siang</option>
               <option value="sakit">Sakit</option>
               <option value="keperluan_sekolah">Keperluan Sekolah/Kampus</option>
               <option value="keperluan_pribadi">Keperluan Pribadi</option>
@@ -722,7 +739,7 @@
                 <tr>
                   <th class="px-4 py-3">Tanggal</th>
                   <th class="px-4 py-3">Peserta PKL</th>
-                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3">Status / Shift</th>
                   <th class="px-4 py-3">Jam Presensi</th>
                   <th class="px-4 py-3">GPS & Jarak</th>
                   <th class="px-4 py-3">Foto Drive</th>
@@ -781,7 +798,7 @@
 
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Batas Jam Masuk (WIB)</label>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Batas Jam Masuk Shift Pagi (WIB)</label>
                 <input id="setWorkStart" type="time" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono-num" />
               </div>
               <div>
@@ -1023,14 +1040,15 @@
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1">Status Kehadiran *</label>
         <select id="manStatus" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
-          <option value="hadir">Hadir</option>
+          <option value="hadir_pagi">Hadir Shift Pagi</option>
+          <option value="hadir_siang">Hadir Shift Siang</option>
           <option value="sakit">Sakit</option>
           <option value="keperluan_sekolah">Keperluan Sekolah/Kampus</option>
           <option value="keperluan_pribadi">Keperluan Pribadi</option>
         </select>
       </div>
       <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
-        <input id="manLate" type="checkbox" class="rounded text-amber-600" /> Tandai sebagai Terlambat
+        <input id="manLate" type="checkbox" class="rounded text-amber-600" /> Tandai sebagai Terlambat (Khusus Shift Pagi)
       </label>
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1">Keterangan</label>
@@ -1045,14 +1063,14 @@
 </div>
 
 <!-- ====================================================================== -->
-<!-- MODAL LIGHTBOX FOTO GOOGLE DRIVE -->
+<!-- MODAL LIGHTBOX FOTO -->
 <!-- ====================================================================== -->
 <div id="photoLightbox" onclick="if(event.target===this) closeModal('photoLightbox')" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
   <div class="bg-slate-900 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-white/10">
     <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between text-white">
       <p id="lightboxCaption" class="text-xs font-bold truncate pr-4">Bukti Foto Presensi</p>
       <div class="flex items-center gap-2 shrink-0">
-        <a id="lightboxDriveLink" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-[11px] font-bold flex items-center gap-1">
+        <a id="lightboxDriveLink" href="#" target="_blank" rel="noopener" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-[11px] font-bold flex items-center gap-1">
           <i data-lucide="external-link" class="w-3 h-3"></i> Buka Drive
         </a>
         <button onclick="closeModal('photoLightbox')" class="p-1 rounded-lg hover:bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -1075,7 +1093,7 @@ const state = {
   // Student state
   studentToday: null,
   studentHistory: [],
-  attStatus: 'hadir',
+  attStatus: 'hadir_pagi', // 'hadir_pagi' | 'hadir_siang' | 'sakit' | 'keperluan_sekolah' | 'keperluan_pribadi'
   gps: { lat: null, lng: null, accuracy: null, distanceM: null, address: '' },
   rawPhotoImg: null,
   capturedBase64: '',
@@ -1153,17 +1171,33 @@ function statusPklBadge(status) {
   return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">Pasca PKL</span>';
 }
 
-function attStatusLabel(status, isLate = false) {
-  if (status === 'hadir') return isLate ? 'Hadir (Terlambat)' : 'Hadir';
+function isHadirSelection(val) {
+  return val === 'hadir' || val === 'hadir_pagi' || val === 'hadir_siang';
+}
+
+function attStatusLabel(status, isLate = false, shift = null) {
+  if (status === 'hadir_pagi' || (status === 'hadir' && (shift || 'pagi') === 'pagi')) {
+    return isLate ? 'Hadir Shift Pagi (Terlambat)' : 'Hadir Shift Pagi';
+  }
+  if (status === 'hadir_siang' || (status === 'hadir' && shift === 'siang')) {
+    return 'Hadir Shift Siang';
+  }
   if (status === 'sakit') return 'Sakit';
   if (status === 'keperluan_sekolah') return 'Keperluan Sekolah/Kampus';
   if (status === 'keperluan_pribadi') return 'Keperluan Pribadi';
   return status;
 }
 
-function attStatusBadge(status, isLate = false) {
-  if (status === 'hadir' && !isLate) return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Hadir</span>';
-  if (status === 'hadir' && isLate) return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Terlambat</span>';
+function attStatusBadge(status, isLate = false, shift = null) {
+  if (status === 'hadir' && shift === 'siang') {
+    return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800">Hadir • Shift Siang</span>';
+  }
+  if (status === 'hadir' && !isLate) {
+    return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Hadir • Shift Pagi</span>';
+  }
+  if (status === 'hadir' && isLate) {
+    return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Shift Pagi • Terlambat</span>';
+  }
   if (status === 'sakit') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Sakit</span>';
   if (status === 'keperluan_sekolah') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-800">Sekolah/Kampus</span>';
   return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-800">Pribadi</span>';
@@ -1185,7 +1219,12 @@ function openPhotoLightbox(url, caption, driveId = '') {
   document.getElementById('lightboxImg').src = url;
   document.getElementById('lightboxCaption').textContent = caption || 'Bukti Foto Presensi';
   const link = document.getElementById('lightboxDriveLink');
-  link.href = driveId ? `https://drive.google.com/file/d/${driveId}/view` : url;
+  if (state.user?.role === 'admin') {
+    link.href = driveId ? `https://drive.google.com/file/d/${driveId}/view` : url;
+    link.classList.remove('hidden');
+  } else {
+    link.classList.add('hidden');
+  }
   openModal('photoLightbox');
 }
 
@@ -1338,7 +1377,7 @@ function bootPortal() {
 }
 
 /* ============================================================================
- * PORTAL SISWA: PRESENSI MASUK (1x/HARI), KAMERA SMARTPHONE & GPS GEOFENCE
+ * PORTAL SISWA: PRESENSI MASUK (1x/HARI), SHIFT PAGI/SIANG, KAMERA & GPS
  * ============================================================================ */
 async function initStudentPortal() {
   const u = state.user;
@@ -1419,28 +1458,29 @@ function renderStudentTodayUI() {
     return;
   }
 
-  // Sudah presensi hari ini (selesai untuk hari ini)
+  // Sudah presensi hari ini
   card.innerHTML = `<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Status Hari Ini</p>
-    <div class="mt-1 flex items-center gap-2">${attStatusBadge(today.status, today.is_late)}</div>
+    <div class="mt-1 flex items-center gap-2">${attStatusBadge(today.status, today.is_late, today.shift)}</div>
     <p class="text-[11px] text-slate-500 mt-1">Tercatat: ${fmtTimeWIB(today.check_in_at)}</p>`;
 
   doneBox.classList.remove('hidden');
   formWrap.classList.add('hidden');
 
+  const lbl = attStatusLabel(today.status, today.is_late, today.shift);
   document.getElementById('stDoneTitle').textContent = today.status === 'hadir'
-    ? 'Presensi Hari Ini Selesai Tercatat'
-    : `Laporan ${attStatusLabel(today.status)} Tercatat`;
+    ? `${lbl} — Tercatat`
+    : `Laporan ${lbl} Tercatat`;
   document.getElementById('stDoneSubtitle').textContent = `Dicatat pada ${fmtTimeWIB(today.check_in_at)}${today.check_in_distance_m != null ? ' • Jarak ' + Math.round(today.check_in_distance_m) + ' m' : ''}`;
 
   document.getElementById('stDonePhotos').innerHTML = today.check_in_photo_url ? `
     <div class="rounded-xl border border-slate-200 p-3 flex items-center gap-3.5 bg-slate-50 cursor-pointer hover:bg-slate-100 transition"
-         onclick="openPhotoLightbox('${today.check_in_photo_url}', 'Foto Presensi — ${fmtTimeWIB(today.check_in_at)}', '${today.check_in_drive_id || ''}')">
+         onclick="openPhotoLightbox('${today.check_in_photo_url}', 'Foto Presensi — ${fmtTimeWIB(today.check_in_at)}')">
       <img src="${today.check_in_photo_url}" class="w-20 h-20 rounded-xl object-cover bg-slate-200 shrink-0" />
       <div class="min-w-0">
         <p class="text-xs font-extrabold text-slate-800">${today.status === 'hadir' ? 'Foto Presensi Masuk' : 'Foto Bukti Ketidakhadiran'}</p>
         <p class="text-[11px] text-slate-500 mt-0.5">${fmtTimeWIB(today.check_in_at)}</p>
         ${today.keterangan ? `<p class="text-[11px] text-slate-600 mt-1 italic truncate">"${escapeHtml(today.keterangan)}"</p>` : ''}
-        <p class="text-[11px] text-emerald-700 font-bold mt-1">Klik untuk perbesar foto ↗</p>
+        <p class="text-[11px] text-emerald-700 font-bold mt-1">Klik untuk perbesar foto</p>
       </div>
     </div>` : '';
 
@@ -1451,12 +1491,18 @@ function selectAttendanceStatus(status) {
   state.attStatus = status;
   document.querySelectorAll('.att-status-btn').forEach(btn => {
     const active = btn.dataset.attStatus === status;
-    btn.className = active
-      ? 'att-status-btn p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-left transition shadow-sm'
-      : 'att-status-btn p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition';
+    const isPagi = btn.dataset.attStatus === 'hadir_pagi';
+    const isSiang = btn.dataset.attStatus === 'hadir_siang';
+    const padCls = (isPagi || isSiang) ? 'p-3.5' : 'p-3';
+    if (active) {
+      const borderBg = isSiang ? 'border-teal-600 bg-teal-50' : 'border-emerald-600 bg-emerald-50';
+      btn.className = `att-status-btn ${padCls} rounded-xl border-2 ${borderBg} text-left transition shadow-sm`;
+    } else {
+      btn.className = `att-status-btn ${padCls} rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition`;
+    }
   });
   const ketLbl = document.getElementById('stKeteranganLabel');
-  ketLbl.textContent = status === 'hadir'
+  ketLbl.textContent = isHadirSelection(status)
     ? '4. Catatan / Keterangan (Opsional)'
     : '4. Alasan / Keterangan Ketidakhadiran (Wajib Diisi) *';
   updateGpsDistanceUI();
@@ -1498,7 +1544,6 @@ function refreshStudentGPS() {
       updateGpsDistanceUI();
       rerenderWatermarkIfPhotoExists();
 
-      // Reverse geocoding gratis via OpenStreetMap Nominatim (non-blocking)
       try {
         const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${state.gps.lat}&lon=${state.gps.lng}&accept-language=id`);
         const geo = await r.json();
@@ -1533,7 +1578,7 @@ function updateGpsDistanceUI() {
   document.getElementById('gpsAccText').textContent = `±${state.gps.accuracy} meter`;
 
   const inRange = dist <= maxRad;
-  const mustBeInRange = state.attStatus === 'hadir';
+  const mustBeInRange = isHadirSelection(state.attStatus);
   const dotEl = document.getElementById('gpsIndicatorDot');
   const statusEl = document.getElementById('gpsStatusText');
   const distBadge = document.getElementById('gpsDistanceBadge');
@@ -1601,7 +1646,7 @@ function drawWatermarkToCanvas(sourceEl, srcWidth, srcHeight) {
   // Badge status di kanan atas
   ctx.font = `800 ${Math.max(12, Math.round(w * 0.018))}px "Plus Jakarta Sans", sans-serif`;
   const tagW = ctx.measureText(statusTag).width + 24;
-  ctx.fillStyle = state.attStatus === 'hadir' ? '#059669' : '#e11d48';
+  ctx.fillStyle = state.attStatus === 'hadir_pagi' ? '#059669' : (state.attStatus === 'hadir_siang' ? '#0d9488' : '#e11d48');
   ctx.fillRect(w - tagW - pad, Math.round(topH * 0.18), tagW, Math.round(topH * 0.64));
   ctx.fillStyle = '#ffffff';
   ctx.fillText(statusTag, w - tagW - pad + 12, Math.round(topH * 0.61));
@@ -1697,17 +1742,16 @@ async function submitStudentAttendance() {
     return Swal.fire({ icon: 'warning', title: 'Lokasi GPS Belum Aktif', text: 'Klik "Perbarui GPS" dan izinkan akses lokasi terlebih dahulu.' });
   }
   const keterangan = document.getElementById('stKeteranganInput').value.trim();
-  if (state.attStatus !== 'hadir' && !keterangan) {
+  if (!isHadirSelection(state.attStatus) && !keterangan) {
     return Swal.fire({ icon: 'warning', title: 'Keterangan Wajib Diisi', text: 'Mohon tuliskan alasan ketidakhadiran Anda.' });
   }
 
-  // Pastikan watermark foto menggunakan data GPS & jam paling mutakhir tepat sebelum dikirim
   rerenderWatermarkIfPhotoExists();
 
   const btn = document.getElementById('btnSubmitAttendance');
   btn.disabled = true;
   const origText = document.getElementById('btnSubmitAttendanceText').textContent;
-  document.getElementById('btnSubmitAttendanceText').textContent = 'Mengunggah Foto ke Google Drive & Menyimpan...';
+  document.getElementById('btnSubmitAttendanceText').textContent = 'Mengirim Presensi & Memproses Foto...';
 
   try {
     const res = await api('/api/attendance', {
@@ -1737,8 +1781,8 @@ async function submitStudentAttendance() {
 
 function renderStudentHistory(summary) {
   document.getElementById('stMonthSummaryCards').innerHTML = [
-    { label: 'Hadir', val: summary.hadir || 0, cls: 'bg-emerald-50 border-emerald-200 text-emerald-700' },
-    { label: 'Terlambat', val: summary.terlambat || 0, cls: 'bg-amber-50 border-amber-200 text-amber-700' },
+    { label: 'Shift Pagi', val: summary.hadir_pagi || 0, cls: 'bg-emerald-50 border-emerald-200 text-emerald-700' },
+    { label: 'Shift Siang', val: summary.hadir_siang || 0, cls: 'bg-teal-50 border-teal-200 text-teal-700' },
     { label: 'Sakit', val: summary.sakit || 0, cls: 'bg-rose-50 border-rose-200 text-rose-700' },
     { label: 'Izin Sekolah', val: summary.keperluan_sekolah || 0, cls: 'bg-indigo-50 border-indigo-200 text-indigo-700' },
     { label: 'Izin Pribadi', val: summary.keperluan_pribadi || 0, cls: 'bg-orange-50 border-orange-200 text-orange-700' }
@@ -1759,7 +1803,7 @@ function renderStudentHistory(summary) {
       <div class="min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-xs font-extrabold text-slate-900">${fmtDateLongID(r.attendance_date)}</span>
-          ${attStatusBadge(r.status, r.is_late)}
+          ${attStatusBadge(r.status, r.is_late, r.shift)}
         </div>
         <p class="text-xs text-slate-500 mt-1">
           Jam: <span class="font-mono-num font-semibold text-slate-700">${fmtTimeWIB(r.check_in_at)}</span>
@@ -1768,7 +1812,7 @@ function renderStudentHistory(summary) {
         ${r.keterangan ? `<p class="text-[11px] text-slate-500 mt-0.5 italic">"${escapeHtml(r.keterangan)}"</p>` : ''}
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        ${r.check_in_photo_url ? `<img src="${r.check_in_photo_url}" onclick="openPhotoLightbox('${r.check_in_photo_url}','Presensi ${fmtDateID(r.attendance_date)}','${r.check_in_drive_id || ''}')" class="w-12 h-12 rounded-xl object-cover border border-slate-200 cursor-pointer hover:opacity-80" />` : ''}
+        ${r.check_in_photo_url ? `<img src="${r.check_in_photo_url}" onclick="openPhotoLightbox('${r.check_in_photo_url}','Presensi ${fmtDateID(r.attendance_date)}')" class="w-12 h-12 rounded-xl object-cover border border-slate-200 cursor-pointer hover:opacity-80" />` : ''}
       </div>
     </div>`).join('');
 }
@@ -1848,7 +1892,7 @@ function switchAdminMenu(menu) {
   const titles = {
     dashboard: ['Dashboard Kehadiran PKL', 'Monitoring real-time kehadiran hari ini, pekan ini, dan bulan ini'],
     students: ['Data Peserta PKL', 'Kelola calon PKL, aktif PKL, pasca PKL & impor massal Excel'],
-    attendance: ['Rekap & Log Presensi', 'Filter riwayat kehadiran, foto Google Drive, dan ekspor laporan'],
+    attendance: ['Rekap & Log Presensi', 'Filter riwayat kehadiran, shift pagi/siang, foto Google Drive & ekspor'],
     settings: ['Geofence GPS & Pengaturan', 'Atur titik koordinat PT Pindad Turen, radius, jam masuk, dan admin']
   };
   document.getElementById('admPageTitle').textContent = titles[menu][0];
@@ -1909,9 +1953,8 @@ function renderDashboardPeriod() {
 
   const totalIzin = (p.sakit || 0) + (p.keperluan_sekolah || 0) + (p.keperluan_pribadi || 0);
   const aktif = st.aktif_pkl || 0;
-  const pctHadirToday = state.dashPeriod === 'today' && aktif > 0
-    ? `${Math.round(((p.hadir || 0) / aktif) * 100)}% dari peserta aktif`
-    : `${p.tepat_waktu || 0} tepat waktu • ${p.terlambat || 0} terlambat`;
+  const hadirPagi = p.hadir_pagi || 0;
+  const hadirSiang = p.hadir_siang || 0;
 
   const fourthCard = state.dashPeriod === 'today'
     ? {
@@ -1923,7 +1966,7 @@ function renderDashboardPeriod() {
     : {
         title: `Total Log (${pLabel})`,
         val: p.total_recorded || 0,
-        sub: `Tepat waktu: ${p.tepat_waktu || 0} • Terlambat: ${p.terlambat || 0}`,
+        sub: `Shift Pagi: ${hadirPagi} • Shift Siang: ${hadirSiang}`,
         icon: 'bar-chart-3', color: 'indigo'
       };
 
@@ -1937,7 +1980,10 @@ function renderDashboardPeriod() {
     {
       title: `Hadir (${pLabel})`,
       val: p.hadir || 0,
-      sub: pctHadirToday,
+      sub: `<span class="inline-flex items-center gap-1.5 flex-wrap">
+        <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Pagi: ${hadirPagi}</span>
+        <span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 font-bold">Siang: ${hadirSiang}</span>
+      </span>`,
       icon: 'user-check', color: 'emerald'
     },
     {
@@ -1962,7 +2008,7 @@ function renderDashboardPeriod() {
       <div class="min-w-0">
         <p class="text-xs font-bold text-slate-500">${c.title}</p>
         <p class="text-3xl font-extrabold font-mono-num text-slate-900 mt-1">${c.val}</p>
-        <p class="text-[11px] text-slate-500 mt-1.5 leading-snug">${c.sub}</p>
+        <div class="text-[11px] text-slate-500 mt-1.5 leading-snug">${c.sub}</div>
       </div>
       <div class="w-11 h-11 rounded-2xl ${colorMap[c.color]} flex items-center justify-center shrink-0 shadow-sm">
         <i data-lucide="${c.icon}" class="w-5 h-5"></i>
@@ -1982,10 +2028,10 @@ function renderTrendChart(rows) {
     data: {
       labels: rows.map(r => r.date.slice(5).split('-').reverse().join('/')),
       datasets: [
-        { label: 'Tepat Waktu', data: rows.map(r => r.tepat_waktu), backgroundColor: '#059669', borderRadius: 4 },
-        { label: 'Terlambat', data: rows.map(r => r.terlambat), backgroundColor: '#f59e0b', borderRadius: 4 },
-        { label: 'Sakit', data: rows.map(r => r.sakit), backgroundColor: '#e11d48', borderRadius: 4 },
-        { label: 'Izin', data: rows.map(r => r.izin), backgroundColor: '#6366f1', borderRadius: 4 }
+        { label: 'Hadir Shift Pagi', data: rows.map(r => r.hadir_pagi || 0), backgroundColor: '#059669', borderRadius: 4 },
+        { label: 'Hadir Shift Siang', data: rows.map(r => r.hadir_siang || 0), backgroundColor: '#0d9488', borderRadius: 4 },
+        { label: 'Sakit', data: rows.map(r => r.sakit || 0), backgroundColor: '#e11d48', borderRadius: 4 },
+        { label: 'Izin', data: rows.map(r => r.izin || 0), backgroundColor: '#6366f1', borderRadius: 4 }
       ]
     },
     options: {
@@ -1999,15 +2045,15 @@ function renderTrendChart(rows) {
 function renderDonutChart(p) {
   const ctx = document.getElementById('chartDonut').getContext('2d');
   if (state.chartDonut) state.chartDonut.destroy();
-  const vals = [p.tepat_waktu || 0, p.terlambat || 0, p.sakit || 0, p.keperluan_sekolah || 0, p.keperluan_pribadi || 0];
+  const vals = [p.hadir_pagi || 0, p.hadir_siang || 0, p.sakit || 0, p.keperluan_sekolah || 0, p.keperluan_pribadi || 0];
   const sum = vals.reduce((a, b) => a + b, 0);
   state.chartDonut = new Chart(ctx, {
     type: 'doughnut',
     data: {
-      labels: ['Tepat Waktu', 'Terlambat', 'Sakit', 'Sekolah/Kampus', 'Pribadi'],
+      labels: ['Shift Pagi', 'Shift Siang', 'Sakit', 'Sekolah/Kampus', 'Pribadi'],
       datasets: [{
         data: sum > 0 ? vals : [1],
-        backgroundColor: sum > 0 ? ['#059669', '#f59e0b', '#e11d48', '#6366f1', '#f97316'] : ['#e2e8f0'],
+        backgroundColor: sum > 0 ? ['#059669', '#0d9488', '#e11d48', '#6366f1', '#f97316'] : ['#e2e8f0'],
         borderWidth: 0
       }]
     },
@@ -2090,13 +2136,13 @@ function renderDashboardRecentTable(rows) {
         <p class="font-bold text-slate-800">${fmtDateID(r.attendance_date)}</p>
         <p class="text-[11px] text-slate-500">${fmtTimeWIB(r.check_in_at)}</p>
       </td>
-      <td class="px-4 py-3">${attStatusBadge(r.status, r.is_late)}</td>
+      <td class="px-4 py-3">${attStatusBadge(r.status, r.is_late, r.shift)}</td>
       <td class="px-4 py-3">
         ${r.check_in_distance_m != null ? `<span class="font-mono-num font-bold">${Math.round(r.check_in_distance_m)} m</span>` : '-'}
         ${r.check_in_lat ? `<br><a href="https://www.google.com/maps?q=${r.check_in_lat},${r.check_in_lng}" target="_blank" class="text-emerald-700 hover:underline text-[11px]">Buka Maps ↗</a>` : ''}
       </td>
       <td class="px-4 py-3">
-        ${r.check_in_photo_url ? `<img src="${r.check_in_photo_url}" onclick="openPhotoLightbox('${r.check_in_photo_url}','${escapeHtml(r.nama_lengkap)} — ${fmtDateID(r.attendance_date)}')" class="w-11 h-11 rounded-lg object-cover border border-slate-200 cursor-pointer hover:scale-105 transition" />` : '<span class="text-slate-400">-</span>'}
+        ${r.check_in_photo_url ? `<img src="${r.check_in_photo_url}" onclick="openPhotoLightbox('${r.check_in_photo_url}','${escapeHtml(r.nama_lengkap)} — ${fmtDateID(r.attendance_date)}','${r.check_in_drive_id || ''}')" class="w-11 h-11 rounded-lg object-cover border border-slate-200 cursor-pointer hover:scale-105 transition" />` : '<span class="text-slate-400">-</span>'}
       </td>
       <td class="px-4 py-3 max-w-[200px] truncate text-slate-600" title="${escapeHtml(r.keterangan || '')}">${escapeHtml(r.keterangan || '-')}</td>
     </tr>`).join('');
@@ -2501,7 +2547,7 @@ function renderAdminAttendanceTable() {
         <p class="font-bold text-slate-900">${escapeHtml(r.nama_lengkap)}</p>
         <p class="text-[11px] text-slate-500">${escapeHtml(r.id_pkl)} • ${escapeHtml(r.asal_sekolah)}</p>
       </td>
-      <td class="px-4 py-3">${attStatusBadge(r.status, r.is_late)}</td>
+      <td class="px-4 py-3">${attStatusBadge(r.status, r.is_late, r.shift)}</td>
       <td class="px-4 py-3 font-mono-num text-[11px] font-bold text-slate-800">${fmtTimeWIB(r.check_in_at)}</td>
       <td class="px-4 py-3 text-[11px]">
         ${r.check_in_distance_m != null ? `<span class="font-mono-num font-bold">${Math.round(r.check_in_distance_m)} m</span>` : '-'}
@@ -2580,13 +2626,17 @@ function exportAttendanceExcel() {
     if (!byStudent[r.id_pkl]) {
       byStudent[r.id_pkl] = {
         'ID PKL': r.id_pkl, 'Nama Lengkap': r.nama_lengkap, 'Asal Sekolah/Kampus': r.asal_sekolah,
-        'Divisi': r.divisi_penempatan || '-', 'Hadir': 0, 'Terlambat': 0,
-        'Sakit': 0, 'Keperluan Sekolah/Kampus': 0, 'Keperluan Pribadi': 0, 'Total Log': 0
+        'Divisi': r.divisi_penempatan || '-', 'Hadir Shift Pagi': 0, 'Hadir Shift Siang': 0,
+        'Terlambat': 0, 'Sakit': 0, 'Keperluan Sekolah/Kampus': 0, 'Keperluan Pribadi': 0, 'Total Log': 0
       };
     }
     const row = byStudent[r.id_pkl];
     row['Total Log']++;
-    if (r.status === 'hadir') { row['Hadir']++; if (r.is_late) row['Terlambat']++; }
+    if (r.status === 'hadir') {
+      if (r.shift === 'siang') row['Hadir Shift Siang']++;
+      else row['Hadir Shift Pagi']++;
+      if (r.is_late) row['Terlambat']++;
+    }
     else if (r.status === 'sakit') row['Sakit']++;
     else if (r.status === 'keperluan_sekolah') row['Keperluan Sekolah/Kampus']++;
     else if (r.status === 'keperluan_pribadi') row['Keperluan Pribadi']++;
@@ -2598,7 +2648,8 @@ function exportAttendanceExcel() {
     'Nama Lengkap': r.nama_lengkap,
     'Asal Sekolah/Kampus': r.asal_sekolah,
     'Divisi': r.divisi_penempatan || '-',
-    'Status': attStatusLabel(r.status, r.is_late),
+    'Status': attStatusLabel(r.status, r.is_late, r.shift),
+    'Shift': r.status === 'hadir' ? (r.shift === 'siang' ? 'Siang' : 'Pagi') : '-',
     'Jam Presensi': fmtTimeWIB(r.check_in_at),
     'Jarak (m)': r.check_in_distance_m != null ? Math.round(r.check_in_distance_m) : '-',
     'Koordinat GPS': r.check_in_lat ? `${r.check_in_lat}, ${r.check_in_lng}` : '-',
@@ -2614,12 +2665,13 @@ function exportAttendanceExcel() {
 
 function exportAttendanceCSV() {
   if (!state.attendanceCache.length) return toast('warning', 'Tidak ada data untuk diekspor.');
-  const headers = ['Tanggal', 'ID PKL', 'Nama Lengkap', 'Asal Sekolah', 'Divisi', 'Status', 'Jam Presensi', 'Jarak (m)', 'Keterangan'];
+  const headers = ['Tanggal', 'ID PKL', 'Nama Lengkap', 'Asal Sekolah', 'Divisi', 'Status', 'Shift', 'Jam Presensi', 'Jarak (m)', 'Keterangan'];
   const lines = [headers.join(';')];
   for (const r of state.attendanceCache) {
     lines.push([
       fmtDateID(r.attendance_date), r.id_pkl, r.nama_lengkap, r.asal_sekolah,
-      r.divisi_penempatan || '-', attStatusLabel(r.status, r.is_late),
+      r.divisi_penempatan || '-', attStatusLabel(r.status, r.is_late, r.shift),
+      r.status === 'hadir' ? (r.shift === 'siang' ? 'Siang' : 'Pagi') : '-',
       fmtTimeWIB(r.check_in_at),
       r.check_in_distance_m != null ? Math.round(r.check_in_distance_m) : '-',
       String(r.keterangan || '-').replace(/[;\r\n]+/g, ' ')
