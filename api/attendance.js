@@ -135,7 +135,7 @@ export default async function handler(req, res) {
         return sendJson(res, 200, { ok: true, message: 'Data presensi manual berhasil disimpan.' });
       }
 
-      // Presensi Siswa (Check-In / Tidak Hadir / Check-Out)
+      // Presensi Siswa (1x per hari saat masuk / laporan tidak hadir)
       if (session.role !== 'student') {
         return sendJson(res, 403, { ok: false, error: 'Hanya akun siswa PKL yang dapat mencatatkan presensi mandiri.' });
       }
@@ -151,9 +151,7 @@ export default async function handler(req, res) {
         geofence_lng: 112.6952,
         geofence_radius_m: 350,
         work_start_time: '07:30',
-        late_tolerance_min: 15,
-        enable_checkout: true,
-        require_gps_for_absent: true
+        late_tolerance_min: 15
       };
 
       if (!student || !student.is_active) {
@@ -167,7 +165,6 @@ export default async function handler(req, res) {
         });
       }
 
-      const mode = body.mode === 'checkout' ? 'checkout' : 'checkin';
       const status = VALID_ATTENDANCE_STATUS.has(body.status) ? body.status : 'hadir';
       const lat = body.latitude !== undefined && body.latitude !== null ? Number(body.latitude) : null;
       const lng = body.longitude !== undefined && body.longitude !== null ? Number(body.longitude) : null;
@@ -192,8 +189,8 @@ export default async function handler(req, res) {
         Number(settings.geofence_lng)
       );
 
-      // Validasi radius GPS khusus untuk status HADIR (Masuk & Pulang)
-      if (status === 'hadir' || mode === 'checkout') {
+      // Validasi radius GPS khusus untuk status HADIR
+      if (status === 'hadir') {
         const maxRadius = Number(settings.geofence_radius_m || 350);
         if (distanceM > maxRadius) {
           return sendJson(res, 400, {
@@ -201,67 +198,23 @@ export default async function handler(req, res) {
             error: `Lokasi Anda berada ${distanceM} meter dari titik PT Pindad Turen (batas maksimal ${maxRadius} meter). Silakan mendekat ke area perusahaan.`
           });
         }
-      } else {
-        if (!keterangan) {
-          return sendJson(res, 400, {
-            ok: false,
-            error: 'Mohon isi keterangan/alasan ketidakhadiran Anda.'
-          });
-        }
+      } else if (!keterangan) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: 'Mohon isi keterangan/alasan ketidakhadiran Anda.'
+        });
       }
 
-      // Cek apakah sudah ada record hari ini
+      // Pastikan presensi hanya 1x per hari
       const existing = await sql`
-        SELECT * FROM attendances
+        SELECT id FROM attendances
         WHERE student_id = ${student.id} AND attendance_date = ${dateStr}::date
         LIMIT 1
       `;
-
-      if (mode === 'checkout') {
-        if (!settings.enable_checkout) {
-          return sendJson(res, 400, { ok: false, error: 'Fitur presensi pulang sedang dinonaktifkan oleh administrator.' });
-        }
-        if (!existing.length || existing[0].status !== 'hadir') {
-          return sendJson(res, 400, { ok: false, error: 'Anda belum melakukan presensi masuk (Hadir) hari ini.' });
-        }
-        if (existing[0].check_out_at) {
-          return sendJson(res, 400, { ok: false, error: 'Anda sudah mencatatkan presensi pulang hari ini.' });
-        }
-
-        const fileName = `PULANG_${dateStr}_${sanitizeSlug(student.id_pkl)}_${sanitizeSlug(student.nama_lengkap)}.jpg`;
-        const uploaded = await uploadPhotoToGoogleDrive({
-          base64Data: photoBase64,
-          fileName,
-          mimeType: 'image/jpeg',
-          subFolder: dateStr.slice(0, 7)
-        });
-
-        const updated = await sql`
-          UPDATE attendances SET
-            check_out_at = NOW(),
-            check_out_lat = ${lat},
-            check_out_lng = ${lng},
-            check_out_accuracy = ${accuracy},
-            check_out_distance_m = ${distanceM},
-            check_out_address = ${address || null},
-            check_out_photo_url = ${uploaded.photoUrl},
-            check_out_drive_id = ${uploaded.fileId},
-            updated_at = NOW()
-          WHERE id = ${existing[0].id}
-          RETURNING *
-        `;
-        return sendJson(res, 200, {
-          ok: true,
-          message: 'Presensi pulang berhasil dicatat & foto tersimpan di Google Drive.',
-          attendance: updated[0]
-        });
-      }
-
-      // Mode Check-in / Ketidakhadiran
       if (existing.length) {
         return sendJson(res, 400, {
           ok: false,
-          error: 'Anda sudah mencatatkan kehadiran/izin untuk hari ini.'
+          error: 'Anda sudah mencatatkan presensi untuk hari ini.'
         });
       }
 
@@ -297,9 +250,7 @@ export default async function handler(req, res) {
       return sendJson(res, 201, {
         ok: true,
         message: status === 'hadir'
-          ? (lateFlag
-              ? 'Presensi masuk berhasil dicatat (Terlambat) & foto tersimpan di Google Drive.'
-              : 'Presensi masuk berhasil dicatat (Tepat Waktu) & foto tersimpan di Google Drive.')
+          ? 'Presensi masuk berhasil dicatat & foto tersimpan di Google Drive.'
           : 'Laporan ketidakhadiran berhasil dikirim & foto bukti tersimpan di Google Drive.',
         attendance: inserted[0]
       });
