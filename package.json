@@ -1,0 +1,16 @@
+{
+  "name": "presensi-pkl-pindad-turen",
+  "version": "1.0.0",
+  "description": "Aplikasi Presensi Siswa & Mahasiswa PKL PT Pindad (Persero) Divisi Munisi Turen berbasis GPS Geofencing, Foto Watermark Otomatis (Google Drive), Vercel Serverless & Neon PostgreSQL",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4"
+  },
+  "engines": {
+    "node": ">=18.x"
+  }
+}
